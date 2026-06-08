@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ilmdalib – Student</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+:root{
+  --text:#f1ecfa;--mid:#a99fc0;--soft:#766b91;
+  --bg:#100a1b;--bg-2:#160e26;--card:#1d1533;--card-2:#251c3f;
+  --border:rgba(255,255,255,.07);--border-2:rgba(255,255,255,.13);
+  --ink:#271c3f;
+  --emer:#8b5cf6;--emer-d:#6d28d9;--emer-l:#a78bfa;--emer-xl:#c4b5fd;--emer-p:rgba(139,92,246,.18);--emer-pp:rgba(139,92,246,.10);
+  --gold:#e9c877;--gold-l:#f3dca0;--gold-d:#c79a3b;--gold-p:rgba(233,200,119,.16);
+  --plum:#f472b6;--plum-p:rgba(244,114,182,.16);--rose:#fb7185;--rose-p:rgba(251,113,133,.16);--sky:#60a5fa;--sky-p:rgba(96,165,250,.16);
+  --sh-sm:0 1px 3px rgba(0,0,0,.4);--sh:0 6px 22px rgba(0,0,0,.45);--sh-lg:0 18px 50px rgba(0,0,0,.6);
+  --glow:0 8px 30px rgba(139,92,246,.5);--glow-gold:0 8px 26px rgba(233,200,119,.3);
+  --r:18px;--r-sm:12px;--r-lg:24px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(1100px 720px at 80% -10%,rgba(139,92,246,.16),transparent 60%),radial-gradient(820px 600px at -5% 105%,rgba(233,200,119,.08),transparent 55%);pointer-events:none;z-index:0}
+.sidebar{width:248px;background:linear-gradient(180deg,#1c1234,#120b20 60%,#0c0717);color:#fff;flex-shrink:0;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:50;border-right:1px solid rgba(255,255,255,.06)}
+.sidebar::-webkit-scrollbar{width:0}
+.sb-logo{padding:24px 20px 18px}
+.logo{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;color:#fff;text-decoration:none;letter-spacing:-.5px;display:flex;align-items:center;gap:9px}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--emer-l),var(--emer-d));display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:var(--glow)}
+.logo span{color:var(--emer-l)}
+.sb-role{font-size:.64rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin:6px 0 0 39px}
+.sb-profile{margin:8px 14px 4px;padding:15px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px}
+.av-big{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--emer-l),var(--emer-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;margin-bottom:11px;box-shadow:var(--glow)}
+.sb-pname{font-size:.92rem;font-weight:700;color:#fff}
+.sb-pemail{font-size:.71rem;color:rgba(255,255,255,.42);margin-bottom:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-top{display:flex;justify-content:space-between;font-size:.7rem;color:rgba(255,255,255,.62);margin-bottom:6px;font-weight:500}
+.xp-top b{color:var(--gold-l);font-weight:700}
+.xp-bar{height:7px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold-l));border-radius:10px;box-shadow:0 0 12px rgba(233,200,119,.6)}
+.sb-nav{padding:14px 12px 8px}
+.sb-label{font-size:.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 10px;margin:16px 0 6px}
+.sb-item{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:11px;cursor:pointer;font-size:.86rem;font-weight:600;color:rgba(255,255,255,.66);transition:all .18s;margin-bottom:2px;position:relative}
+.sb-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.sb-item.active{background:linear-gradient(100deg,rgba(139,92,246,.3),rgba(139,92,246,.08));color:#fff}
+.sb-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:4px;height:22px;border-radius:0 4px 4px 0;background:var(--gold-l);box-shadow:0 0 12px var(--gold-l)}
+.sb-item .ic{font-size:1.02rem;width:20px;text-align:center}
+.sb-item .cnt{margin-left:auto;background:rgba(255,255,255,.14);font-size:.64rem;font-weight:800;padding:2px 7px;border-radius:100px}
+.sb-item.ai-item{background:linear-gradient(100deg,rgba(139,92,246,.32),rgba(233,200,119,.12));color:#fff;border:1px solid rgba(255,255,255,.12)}
+.sb-item.ai-item .cnt{background:var(--gold);color:#3a2c08}
+.sb-bottom{padding:10px 14px 18px}
+.sb-logout{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:11px;cursor:pointer;font-size:.84rem;font-weight:600;color:rgba(255,255,255,.5);transition:all .18s}
+.sb-logout:hover{background:rgba(251,113,133,.16);color:#fda4af}
+.main{margin-left:248px;flex:1;display:flex;flex-direction:column;position:relative;z-index:1}
+.topbar{background:rgba(22,14,38,.8);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.topbar-title{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:800;letter-spacing:-.4px;color:var(--text)}
+.topbar-r{display:flex;gap:10px;align-items:center}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--border);cursor:pointer;font-size:1.05rem;display:flex;align-items:center;justify-content:center;transition:all .18s;color:var(--text)}
+.icon-btn:hover{border-color:var(--emer-l);transform:translateY(-1px)}
+.content{padding:30px 32px;flex:1;max-width:1280px;width:100%}
+.page{display:none}.page.active{display:block;animation:fadeUp .4s cubic-bezier(.2,.7,.3,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.btn{padding:9px 20px;border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.84rem;font-weight:700;cursor:pointer;border:none;transition:all .18s;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--emer-l),var(--emer-d));color:#fff;box-shadow:var(--glow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(139,92,246,.6)}
+.btn-ghost{background:var(--card);border:1.5px solid var(--border-2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--emer-l);background:var(--emer-pp)}
+.btn-gold{background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#3a2c08;box-shadow:var(--glow-gold)}
+.btn-gold:hover{transform:translateY(-2px)}
+.btn-sm{padding:6px 13px;font-size:.76rem;border-radius:9px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;align-items:center;gap:15px;box-shadow:var(--sh);transition:all .22s;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;background:var(--grad,var(--emer-p));opacity:.7}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);border-color:var(--border-2)}
+.stat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;position:relative;z-index:1}
+.stat-card h3{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:800;line-height:1;position:relative;z-index:1;color:var(--text)}
+.stat-card p{font-size:.76rem;color:var(--mid);margin-top:3px;font-weight:500;position:relative;z-index:1}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:20px;box-shadow:var(--sh)}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:.96rem;font-weight:800;display:flex;align-items:center;gap:8px;color:var(--text)}
+.section-h{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:800;letter-spacing:-.3px;margin-bottom:16px;display:flex;align-items:center;gap:9px;color:var(--text)}
+.courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:18px}
+.course-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .24s cubic-bezier(.2,.7,.3,1);box-shadow:var(--sh)}
+.course-card:hover{transform:translateY(-5px);box-shadow:var(--sh-lg);border-color:var(--border-2)}
+.course-thumb{height:118px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden}
+.course-thumb::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 20%,rgba(255,255,255,.25),transparent 50%)}
+.t1{background:linear-gradient(135deg,#a78bfa,#6d28d9)}.t2{background:linear-gradient(135deg,#f3dca0,#c79a3b)}.t3{background:linear-gradient(135deg,#f9a8d4,#db2777)}.t4{background:linear-gradient(135deg,#818cf8,#4338ca)}
+.prog-chip{position:absolute;bottom:10px;right:11px;background:rgba(20,12,32,.85);padding:4px 10px;border-radius:100px;font-size:.7rem;font-weight:800;color:var(--gold-l);z-index:1;border:1px solid rgba(255,255,255,.12)}
+.course-body{padding:16px 17px}
+.course-cat{font-size:.66rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--emer-l);margin-bottom:6px}
+.course-body h3{font-size:.96rem;font-weight:700;line-height:1.35;margin-bottom:11px;color:var(--text)}
+.prog-bar{height:6px;background:rgba(255,255,255,.08);border-radius:10px;overflow:hidden;margin-bottom:9px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--emer),var(--emer-l));border-radius:10px}
+.course-meta{font-size:.75rem;color:var(--mid);font-weight:500}
+.ai-hero{background:linear-gradient(135deg,#2c1a52,#1d1533 55%,#3a1f5c);border-radius:var(--r-lg);padding:28px 30px;color:#fff;position:relative;overflow:hidden;margin-bottom:22px;box-shadow:var(--sh-lg);border:1px solid rgba(255,255,255,.08)}
+.ai-hero::before{content:'';position:absolute;right:-40px;top:-50px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.35),transparent 65%)}
+.ai-hero::after{content:'✦';position:absolute;right:34px;top:24px;font-size:2rem;color:rgba(243,220,160,.6)}
+.ai-hero-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:6px 13px;border-radius:100px;font-size:.72rem;font-weight:700;margin-bottom:14px;color:var(--gold-l)}
+.ai-hero h2{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:900;letter-spacing:-.5px;margin-bottom:8px;position:relative;color:#fff}
+.ai-hero p{font-size:.92rem;color:rgba(255,255,255,.82);line-height:1.6;max-width:560px;position:relative}
+.ai-cta-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;position:relative}
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 220px);min-height:480px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-lg)}
+.chat-head{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:13px;background:linear-gradient(100deg,var(--emer-p),var(--card))}
+.chat-ava{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#6d28d9,#4c1d95);display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:var(--glow);position:relative}
+.chat-ava .pulse{position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:var(--emer-l);border:2.5px solid var(--card);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(167,139,250,.6)}50%{box-shadow:0 0 0 6px rgba(167,139,250,0)}}
+.chat-head h3{font-size:1rem;font-weight:800;color:var(--text)}
+.chat-head p{font-size:.74rem;color:var(--emer-l);font-weight:600}
+.chat-body{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(180deg,var(--bg-2),var(--card))}
+.chat-body::-webkit-scrollbar{width:7px}.chat-body::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:10px}
+.msg{display:flex;gap:11px;max-width:80%;animation:msgIn .35s cubic-bezier(.2,.7,.3,1)}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;font-weight:800}
+.msg.ai .msg-av{background:linear-gradient(135deg,#6d28d9,#4c1d95);color:#fff}
+.msg.user .msg-av{background:linear-gradient(135deg,var(--emer-l),var(--emer-d));color:#fff}
+.msg-bubble{padding:13px 17px;border-radius:16px;font-size:.9rem;line-height:1.6}
+.msg.ai .msg-bubble{background:var(--card-2);border:1px solid var(--border);border-bottom-left-radius:5px;color:var(--text)}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--emer),var(--emer-d));color:#fff;border-bottom-right-radius:5px}
+.msg-bubble strong{font-weight:800;color:#fff}
+.msg.ai .msg-bubble strong{color:var(--gold-l)}
+.msg-bubble em{color:var(--emer-l);font-style:normal;font-weight:600}
+.msg-bubble .ar{font-size:1.15rem;font-weight:600;color:var(--gold-l);display:inline-block;direction:rtl}
+.msg-bubble code{background:var(--emer-p);padding:1px 6px;border-radius:5px;font-size:.85em;color:var(--emer-xl)}
+.typing{display:flex;gap:5px;padding:15px 18px}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--emer-l);animation:bounce 1.3s infinite}
+.typing span:nth-child(2){animation-delay:.18s}.typing span:nth-child(3){animation-delay:.36s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-7px);opacity:1}}
+.chat-suggest{display:flex;gap:8px;padding:0 24px 14px;flex-wrap:wrap}
+.sugg-chip{padding:8px 14px;background:var(--emer-p);border:1px solid var(--border-2);border-radius:100px;font-size:.78rem;font-weight:600;color:var(--emer-xl);cursor:pointer;transition:all .18s}
+.sugg-chip:hover{background:rgba(139,92,246,.28);transform:translateY(-1px)}
+.chat-input-row{padding:16px 20px;border-top:1px solid var(--border);display:flex;gap:11px;align-items:flex-end;background:var(--card)}
+.chat-input{flex:1;border:1.5px solid var(--border-2);border-radius:14px;padding:12px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;color:var(--text);background:var(--card-2);outline:none;resize:none;max-height:120px;transition:border .18s;line-height:1.5}
+.chat-input::placeholder{color:var(--soft)}
+.chat-input:focus{border-color:var(--emer-l);box-shadow:0 0 0 3px var(--emer-pp)}
+.send-btn{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--emer-l),var(--emer-d));color:#fff;border:none;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0;box-shadow:var(--glow)}
+.send-btn:hover{transform:translateY(-2px) scale(1.04)}
+.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.topic-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.topic-pill{padding:9px 16px;border-radius:100px;background:var(--card);border:1.5px solid var(--border-2);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:7px;color:var(--text)}
+.topic-pill:hover{border-color:var(--emer-l);background:var(--emer-pp);transform:translateY(-2px)}
+.topic-pill.active{background:var(--emer-p);border-color:var(--emer-l);color:var(--emer-xl)}
+.quiz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .24s;box-shadow:var(--sh)}
+.quiz-card:hover{transform:translateY(-5px);box-shadow:var(--sh-lg);border-color:var(--border-2)}
+.quiz-thumb{height:96px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;position:relative}
+.quiz-thumb::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 25%,rgba(255,255,255,.22),transparent 55%)}
+.quiz-body{padding:15px 17px}
+.diff-easy{color:var(--emer-xl);background:var(--emer-p)}.diff-medium{color:var(--gold-l);background:var(--gold-p)}.diff-hard{color:var(--plum);background:var(--plum-p)}
+.diff-badge{display:inline-block;padding:3px 10px;border-radius:7px;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.quiz-body h3{font-size:.92rem;font-weight:700;margin-bottom:10px;line-height:1.3;color:var(--text)}
+.xp-chip{background:var(--gold-p);color:var(--gold-l);padding:4px 11px;border-radius:100px;font-size:.72rem;font-weight:800}
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(8,5,16,.7);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.modal{background:var(--bg-2);border:1px solid var(--border-2);border-radius:var(--r-lg);width:100%;max-width:480px;padding:32px;position:relative;animation:popIn .3s cubic-bezier(.2,.7,.3,1);max-height:90vh;overflow-y:auto;box-shadow:var(--sh-lg)}
+@keyframes popIn{from{opacity:0;transform:scale(.93) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-x{position:absolute;top:16px;right:16px;background:var(--card);border:1px solid var(--border);border-radius:11px;width:34px;height:34px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;color:var(--mid);transition:all .18s}
+.modal-x:hover{background:var(--rose-p);color:var(--rose)}
+.modal h3{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;margin-bottom:5px;letter-spacing:-.4px;color:var(--text)}
+#quizRunner{display:none;position:fixed;inset:0;z-index:300;background:var(--bg);overflow-y:auto}
+#quizRunner::before{content:'';position:fixed;inset:0;background:radial-gradient(900px 600px at 80% -10%,rgba(139,92,246,.16),transparent 60%);pointer-events:none}
+.qr-wrap{max-width:660px;margin:0 auto;padding:40px 22px;position:relative}
+.qr-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.qr-title{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:800;letter-spacing:-.4px;color:var(--text)}
+.prog-track{height:7px;background:var(--border-2);border-radius:10px;margin-bottom:26px;overflow:hidden}
+.prog-fill2{height:100%;background:linear-gradient(90deg,var(--emer),var(--emer-l));border-radius:10px;transition:width .45s;box-shadow:0 0 12px rgba(167,139,250,.6)}
+.q-text{font-family:'Fraunces',serif;font-size:1.45rem;font-weight:700;line-height:1.4;margin-bottom:24px;letter-spacing:-.3px;color:var(--text)}
+.opts{display:flex;flex-direction:column;gap:11px;margin-bottom:22px}
+.opt{padding:15px 19px;border:2px solid var(--border-2);border-radius:14px;cursor:pointer;font-size:.94rem;font-weight:600;transition:all .18s;background:var(--card);color:var(--text)}
+.opt:hover{border-color:var(--emer-l);background:var(--emer-pp);transform:translateX(3px)}
+.opt.correct{border-color:var(--emer);background:var(--emer-p);color:var(--emer-xl)}
+.opt.wrong{border-color:var(--rose);background:var(--rose-p);color:#fda4af}
+.opt.disabled{pointer-events:none}
+.fb-box{padding:17px 19px;border-radius:14px;font-size:.9rem;margin-bottom:20px;display:none;line-height:1.6}
+.fb-correct{background:var(--emer-p);border:1.5px solid var(--emer);color:var(--emer-xl)}
+.fb-wrong{background:var(--rose-p);border:1.5px solid var(--rose);color:#fda4af}
+.timer{background:var(--card);border:1.5px solid var(--border-2);border-radius:11px;padding:7px 15px;font-size:.85rem;font-weight:800;min-width:62px;text-align:center;color:var(--text)}
+.timer.urgent{background:var(--rose-p);color:var(--rose);border-color:var(--rose)}
+.qr-btn{width:100%;padding:15px;border-radius:14px;background:linear-gradient(135deg,var(--emer-l),var(--emer-d));color:#fff;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:.96rem;font-weight:800;cursor:pointer;box-shadow:var(--glow);transition:all .18s}
+.qr-btn:hover{transform:translateY(-2px)}
+.results-wrap{text-align:center;padding:14px 0}
+.r-icon{font-size:4.8rem;display:block;margin-bottom:14px}
+.r-score{font-family:'Fraunces',serif;font-size:3.4rem;font-weight:900;background:linear-gradient(135deg,var(--emer-l),var(--gold-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.r-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0}
+.rs{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.rs h4{font-size:1.4rem;font-weight:800;font-family:'Fraunces',serif;color:var(--text)}.rs p{font-size:.72rem;color:var(--mid);margin-top:2px}
+.r-btns{display:flex;gap:11px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.awards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+.award-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:24px 16px;text-align:center;transition:all .24s;box-shadow:var(--sh)}
+.award-card:hover{transform:translateY(-4px);box-shadow:var(--sh-lg);border-color:var(--border-2)}
+.award-card.locked{opacity:.4;filter:grayscale(.8)}
+.award-icon{font-size:2.7rem;display:block;margin-bottom:10px}
+.award-card h4{font-size:.84rem;font-weight:700;margin-bottom:4px;color:var(--text)}
+.award-card p{font-size:.71rem;color:var(--mid);line-height:1.4}
+.stripe-form{background:var(--bg);border-radius:14px;padding:18px;margin-top:14px;border:1px solid var(--border)}
+.stripe-form label{font-size:.79rem;font-weight:700;display:block;margin-bottom:7px;color:var(--mid)}
+#card-element{background:var(--card-2);border:1.5px solid var(--border-2);border-radius:11px;padding:13px}
+.stripe-badge{display:flex;align-items:center;gap:6px;font-size:.73rem;color:var(--mid);margin-top:11px}
+table{width:100%;border-collapse:collapse}
+th{padding:12px 16px;text-align:left;font-size:.69rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mid);background:var(--bg-2)}
+td{padding:13px 16px;font-size:.85rem;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;padding:4px 11px;border-radius:100px;font-size:.69rem;font-weight:800}
+.badge-green{background:var(--emer-p);color:var(--emer-xl)}.badge-gold{background:var(--gold-p);color:var(--gold-l)}.badge-red{background:var(--rose-p);color:var(--rose)}
+.toast{position:fixed;bottom:26px;right:26px;background:linear-gradient(135deg,#6d28d9,#4c1d95);color:#fff;padding:13px 22px;border-radius:13px;font-size:.86rem;font-weight:600;z-index:999;animation:toastIn .35s cubic-bezier(.2,.7,.3,1);pointer-events:none;box-shadow:var(--sh-lg);border:1px solid rgba(255,255,255,.12)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.empty-state{text-align:center;padding:50px 20px;color:var(--mid)}
+.empty-state .ico{font-size:3rem;margin-bottom:12px;opacity:.6}
+@media(max-width:860px){.main{margin-left:0}.sidebar{display:none}.stats-row{grid-template-columns:1fr 1fr}.content{padding:20px}.msg{max-width:92%}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo"><div class="logo"><span class="mark">📖</span>ilm<span>dalib</span></div><div class="sb-role">Student Portal</div></div>
+  <div class="sb-profile">
+    <div class="av-big" id="sbAv">AH</div>
+    <div class="sb-pname" id="sbName">Amira Hassan</div>
+    <div class="sb-pemail" id="sbEmail">amira@ilmdalib.com</div>
+    <div class="xp-top"><span id="xpLabel">Level 4</span><b id="xpVal">620 XP</b></div>
+    <div class="xp-bar"><div class="xp-fill" id="xpBar" style="width:62%"></div></div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-label">Learning</div>
+    <div class="sb-item active" onclick="show('dashboard')"><span class="ic">🏠</span>Dashboard</div>
+    <div class="sb-item ai-item" onclick="show('tutor')"><span class="ic">✨</span>AI Tutor<span class="cnt">New</span></div>
+    <div class="sb-item" onclick="show('courses')"><span class="ic">📚</span>My Courses</div>
+    <div class="sb-item" onclick="show('browse')"><span class="ic">🔍</span>Browse & Enroll</div>
+    <div class="sb-item" onclick="show('quizzes')"><span class="ic">📝</span>Quizzes<span class="cnt">12</span></div>
+    <div class="sb-label">Progress</div>
+    <div class="sb-item" onclick="show('awards')"><span class="ic">🏆</span>Awards</div>
+    <div class="sb-item" onclick="show('assignments')"><span class="ic">📋</span>Assignments</div>
+    <div class="sb-item" onclick="show('payments')"><span class="ic">💳</span>Payments</div>
+  </div>
+  <div class="sb-bottom"><div class="sb-logout" onclick="logout()">🚪 Sign Out</div></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">My Dashboard</div>
+    <div class="topbar-r">
+      <button class="icon-btn" onclick="show('tutor')" title="AI Tutor">✨</button>
+      <button class="btn btn-primary btn-sm" onclick="show('browse')">+ Enroll</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row" id="dashStats"></div>
+      <div id="noAssignBanner"></div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+        <div>
+          <div class="section-h">📚 Continue Learning</div>
+          <div class="courses-grid" id="dashCourses"></div>
+        </div>
+        <div>
+          <div class="section-h">🏆 Recent Awards</div>
+          <div class="awards-grid" id="dashAwards" style="grid-template-columns:1fr 1fr"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI TUTOR -->
+    <div class="page" id="page-tutor">
+      <div class="ai-hero">
+        <div class="ai-hero-badge">✦ Powered by Claude AI</div>
+        <h2>Your Personal Islamic Studies Tutor</h2>
+        <p>Ask me anything about the Quran, Tajweed, Arabic, Fiqh, Aqeedah, Seerah, or Islamic history. I'm here to help you keep learning — anytime, no teacher needed. Let's grow in knowledge together, InshaAllah. 🌙</p>
+      </div>
+      <div class="topic-pills">
+        <div class="topic-pill" onclick="quickAsk('Explain the rules of Noon Sakinah in Tajweed with examples')">📿 Tajweed Help</div>
+        <div class="topic-pill" onclick="quickAsk('Teach me 5 common Arabic words from the Quran with meanings')">✍️ Arabic Words</div>
+        <div class="topic-pill" onclick="quickAsk('Tell me a short story from the Seerah of Prophet Muhammad ﷺ')">🕌 Seerah Story</div>
+        <div class="topic-pill" onclick="quickAsk('Quiz me with 3 questions about the Pillars of Islam')">🌙 Quiz Me</div>
+        <div class="topic-pill" onclick="quickAsk('Explain how to perform Wudu step by step')">💧 Learn Wudu</div>
+      </div>
+      <div class="chat-wrap">
+        <div class="chat-head">
+          <div class="chat-ava">🧑‍🏫<span class="pulse"></span></div>
+          <div><h3>Ustadh AI</h3><p>● Online · Ready to teach</p></div>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-suggest" id="chatSuggest"></div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chatInput" rows="1" placeholder="Ask your tutor anything about Islam…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}" oninput="autoGrow(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY COURSES -->
+    <div class="page" id="page-courses"><div class="courses-grid" id="myCoursesGrid"></div></div>
+
+    <!-- BROWSE -->
+    <div class="page" id="page-browse">
+      <p style="color:var(--mid);font-size:.9rem;margin-bottom:20px">Discover new courses and enroll. Pay securely with Stripe — free courses need no card.</p>
+      <div class="courses-grid" id="browseGrid"></div>
+    </div>
+
+    <!-- QUIZZES -->
+    <div class="page" id="page-quizzes">
+      <div class="topic-pills" id="qFilterBar">
+        <div class="topic-pill active" onclick="filterQ('all',this)">All Quizzes</div>
+        <div class="topic-pill" onclick="filterQ('Quran',this)">📿 Quran</div>
+        <div class="topic-pill" onclick="filterQ('Aqeedah',this)">🌙 Aqeedah</div>
+        <div class="topic-pill" onclick="filterQ('Fiqh',this)">📜 Fiqh</div>
+        <div class="topic-pill" onclick="filterQ('Seerah',this)">🕌 Seerah</div>
+        <div class="topic-pill" onclick="filterQ('Arabic',this)">✍️ Arabic</div>
+      </div>
+      <div class="quiz-grid" id="quizGrid"></div>
+    </div>
+
+    <!-- AWARDS -->
+    <div class="page" id="page-awards"><div class="awards-grid" id="allAwards"></div></div>
+
+    <!-- ASSIGNMENTS -->
+    <div class="page" id="page-assignments">
+      <div class="card"><table><thead><tr><th>Assignment</th><th>Course</th><th>Due</th><th>Points</th><th>Status</th><th></th></tr></thead><tbody id="assignTable"></tbody></table></div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="page" id="page-payments">
+      <div class="card"><div class="card-header"><span class="card-title">💳 Payment History</span></div>
+      <table><thead><tr><th>Date</th><th>Course</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="payTable"></tbody></table></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ENROLL MODAL -->
+<div class="overlay" id="enrollModal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeOv('enrollModal')">✕</button>
+    <h3 id="enrollTitle">Enroll in Course</h3>
+    <p style="font-size:.84rem;color:var(--mid);margin:6px 0 18px" id="enrollDesc"></p>
+    <div id="enrollFree" style="display:none">
+      <p style="font-size:.92rem;margin-bottom:18px">This course is <strong style="color:var(--emer)">free</strong>! Click below to enroll instantly.</p>
+      <button class="btn btn-primary" style="width:100%;padding:14px" onclick="completeFreeEnroll()">Enroll for Free 🎉</button>
+    </div>
+    <div id="enrollPaid" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <span style="font-size:1rem;font-weight:700">Total</span>
+        <span style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--emer)" id="enrollPrice">$49</span>
+      </div>
+      <div class="stripe-form">
+        <label>💳 Card Details (Stripe)</label>
+        <div id="card-element"></div>
+        <div id="card-errors" style="color:var(--rose);font-size:.78rem;margin-top:6px"></div>
+        <div class="stripe-badge">🔒 Secured by <strong>Stripe</strong> — your card is never stored</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:14px;margin-top:14px" id="payBtn" onclick="handleStripePayment()">Pay & Enroll Securely</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ RUNNER -->
+<div id="quizRunner">
+  <div class="qr-wrap">
+    <div class="qr-head">
+      <div><div class="qr-title" id="qrTitle"></div><div style="font-size:.76rem;color:var(--mid);margin-top:3px" id="qrSub"></div></div>
+      <div style="display:flex;gap:10px;align-items:center"><div class="timer" id="timerEl">⏱ 30</div><button class="modal-x" style="position:static" onclick="closeQuiz()">✕</button></div>
+    </div>
+    <div class="prog-track"><div class="prog-fill2" id="qrProg"></div></div>
+    <div id="qrContent"></div>
+  </div>
+</div>
+
+<script>
+const DB={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('ilmdb_'+k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem('ilmdb_'+k,JSON.stringify(v))};
+function seed(){if(DB.get('seeded'))return;DB.set('users',[{id:'u1',name:'Admin User',email:'admin@ilmdalib.com',role:'admin',avatar:'AD',password:'admin123',enrolled:[],xp:0},{id:'u2',name:'Sheikh Omar',email:'omar@ilmdalib.com',role:'teacher',avatar:'SO',password:'teacher123',enrolled:[],xp:0,students:['u4','u5']},{id:'u3',name:'Sarah Parent',email:'sarah@ilmdalib.com',role:'parent',avatar:'SP',password:'parent123',enrolled:[],xp:0,children:['u4']},{id:'u4',name:'Amira Hassan',email:'amira@ilmdalib.com',role:'student',avatar:'AH',password:'student123',enrolled:['c1','c2'],xp:620,parentId:'u3',teacherId:'u2',quizScores:{},completedLessons:['c1-l1','c1-l2','c2-l1']},{id:'u5',name:'Yusuf Ali',email:'yusuf@ilmdalib.com',role:'student',avatar:'YA',password:'student456',enrolled:['c1','c3'],xp:390,parentId:null,teacherId:'u2',quizScores:{},completedLessons:['c1-l1']}]);DB.set('courses',[{id:'c1',title:'Quran Tajweed Mastery',cat:'Quran',teacher:'u2',price:49,thumb:'t1',icon:'📿',enrolled:['u4','u5'],lessons:[{id:'c1-l1',title:'Intro to Tajweed',dur:'12 min'},{id:'c1-l2',title:'Makharij Al-Huroof',dur:'18 min'},{id:'c1-l3',title:'Sifat Al-Huroof',dur:'22 min'},{id:'c1-l4',title:'Noon Sakinah Rules',dur:'20 min'}]},{id:'c2',title:'Arabic Language Foundations',cat:'Arabic',teacher:'u2',price:39,thumb:'t2',icon:'✍️',enrolled:['u4'],lessons:[{id:'c2-l1',title:'Arabic Alphabet',dur:'15 min'},{id:'c2-l2',title:'Short Vowels',dur:'20 min'},{id:'c2-l3',title:'Basic Vocabulary',dur:'18 min'}]},{id:'c3',title:'Pillars of Islam Deep Dive',cat:'Aqeedah',teacher:'u2',price:29,thumb:'t3',icon:'🌙',enrolled:['u5'],lessons:[{id:'c3-l1',title:'Shahada Explained',dur:'14 min'},{id:'c3-l2',title:'Salah',dur:'25 min'},{id:'c3-l3',title:'Zakat & Charity',dur:'16 min'}]},{id:'c4',title:"Seerah: Prophet's Life ﷺ",cat:'Seerah',teacher:'u2',price:0,thumb:'t4',icon:'🕌',enrolled:[],lessons:[{id:'c4-l1',title:'Birth & Early Life',dur:'20 min'},{id:'c4-l2',title:'First Revelation',dur:'18 min'}]}]);DB.set('assignments',[{id:'a1',title:'Tajweed Practice – Noon Rules',courseId:'c1',teacherId:'u2',dueDate:'2025-07-15',points:100,submissions:[]},{id:'a2',title:'Arabic Alphabet Writing',courseId:'c2',teacherId:'u2',dueDate:'2025-07-20',points:50,submissions:[]}]);DB.set('payments',[{id:'p1',userId:'u4',courseId:'c1',amount:49,status:'paid',date:'2025-06-01',method:'card'},{id:'p2',userId:'u4',courseId:'c2',amount:39,status:'paid',date:'2025-06-03',method:'card'}]);DB.set('seeded',true);}
+seed();
+let cu=DB.get('currentUser',null);
+if(!cu){window.location.href='index.html';}
+if(cu&&cu.role!=='student'){window.location.href=cu.role+'.html';}
+function getMe(){return DB.get('users',[]).find(u=>u.id===cu.id)||cu;}
+function initProfile(){const me=getMe();document.getElementById('sbAv').textContent=me.avatar;document.getElementById('sbName').textContent=me.name;document.getElementById('sbEmail').textContent=me.email;const xp=me.xp||0;const lvl=Math.floor(xp/200)+1;document.getElementById('xpLabel').textContent='Level '+lvl;document.getElementById('xpVal').textContent=xp+' XP';document.getElementById('xpBar').style.width=((xp%200)/2)+'%';}
+initProfile();
+function logout(){DB.set('currentUser',null);window.location.href='index.html';}
+function toast(msg,err){const t=document.createElement('div');t.className='toast';t.style.background=err?'var(--rose)':'var(--ink)';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+function show(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelector(`[onclick="show('${p}')"]`)?.classList.add('active');const titles={dashboard:'My Dashboard',tutor:'AI Tutor',courses:'My Courses',browse:'Browse & Enroll',quizzes:'Islamic Quizzes',awards:'My Awards',assignments:'Assignments',payments:'Payment History'};document.getElementById('pageTitle').textContent=titles[p]||p;if(p==='dashboard')renderDash();if(p==='courses')renderMyCourses();if(p==='browse')renderBrowse();if(p==='quizzes')renderQuizzes('all');if(p==='awards')renderAwards();if(p==='assignments')renderAssignments();if(p==='payments')renderPayments();if(p==='tutor')initTutor();}
+function closeOv(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+
+function renderDash(){
+  const me=getMe();const courses=DB.get('courses',[]);const enrolled=courses.filter(c=>me.enrolled?.includes(c.id));
+  const assigns=DB.get('assignments',[]).filter(a=>me.enrolled?.includes(a.courseId));
+  document.getElementById('dashStats').innerHTML=`
+    <div class="stat-card" style="--grad:linear-gradient(135deg,var(--emer-p),transparent)"><div class="stat-icon" style="background:var(--emer-p)">📚</div><div><h3>${enrolled.length}</h3><p>Enrolled Courses</p></div></div>
+    <div class="stat-card" style="--grad:linear-gradient(135deg,var(--gold-p),transparent)"><div class="stat-icon" style="background:var(--gold-p)">⭐</div><div><h3>${me.xp||0}</h3><p>Total XP</p></div></div>
+    <div class="stat-card" style="--grad:linear-gradient(135deg,var(--plum-p),transparent)"><div class="stat-icon" style="background:var(--plum-p)">✅</div><div><h3>${me.completedLessons?.length||0}</h3><p>Lessons Done</p></div></div>
+    <div class="stat-card" style="--grad:linear-gradient(135deg,var(--rose-p),transparent)"><div class="stat-icon" style="background:var(--rose-p)">🔥</div><div><h3>7</h3><p>Day Streak</p></div></div>`;
+  // Adaptive AI tutor banner (always visible)
+  const caughtUp = assigns.length===0;
+  document.getElementById('noAssignBanner').innerHTML = `
+    <div class="ai-hero" style="margin-bottom:24px;cursor:pointer" onclick="show('tutor')">
+      <div class="ai-hero-badge">✦ ${caughtUp?'No pending assignments':'AI Tutor available'}</div>
+      <h2 style="font-size:1.4rem">${caughtUp?"You're all caught up — keep learning!":'Stuck on something? Ask your AI Tutor'}</h2>
+      <p>${caughtUp?"No assignments due right now. Don't stop here — your AI tutor can teach you Quran, Tajweed, Arabic and more, anytime you want.":"Your personal AI tutor is always ready to help you understand your lessons, practice Tajweed, learn Arabic, or quiz you — no teacher needed."}</p>
+      <div class="ai-cta-row"><button class="btn btn-gold btn-sm" style="padding:11px 22px">Open AI Tutor ✨</button></div>
+    </div>`;
+  document.getElementById('dashCourses').innerHTML=enrolled.slice(0,4).map(c=>courseCardHTML(c,me)).join('')||'<p style="color:var(--mid)">No courses yet.</p>';
+  document.getElementById('dashAwards').innerHTML=AWARDS.filter(a=>a.earned).slice(0,4).map(a=>`<div class="award-card"><span class="award-icon">${a.icon}</span><h4>${a.title}</h4></div>`).join('');
+}
+function courseCardHTML(c,me){const done=me.completedLessons?.filter(l=>l.startsWith(c.id)).length||0;const total=c.lessons?.length||1;const pct=Math.round(done/total*100);return`<div class="course-card" onclick="openLesson('${c.id}')"><div class="course-thumb ${c.thumb}">${c.icon}<span class="prog-chip">${pct}%</span></div><div class="course-body"><div class="course-cat">${c.cat}</div><h3>${c.title}</h3><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div><div class="course-meta">${done}/${total} lessons · ${c.price?'$'+c.price:'Free'}</div></div></div>`;}
+function renderMyCourses(){const me=getMe();const courses=DB.get('courses',[]).filter(c=>me.enrolled?.includes(c.id));document.getElementById('myCoursesGrid').innerHTML=courses.length?courses.map(c=>courseCardHTML(c,me)).join(''):`<div class="empty-state"><div class="ico">📚</div><p>No courses yet. <a onclick="show('browse')" style="color:var(--emer);cursor:pointer;font-weight:700">Browse courses →</a></p></div>`;}
+function renderBrowse(){const me=getMe();const courses=DB.get('courses',[]);document.getElementById('browseGrid').innerHTML=courses.map(c=>{const en=me.enrolled?.includes(c.id);return`<div class="course-card"><div class="course-thumb ${c.thumb}">${c.icon}</div><div class="course-body"><div class="course-cat">${c.cat}</div><h3>${c.title}</h3><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span style="font-size:1.05rem;font-weight:800;color:var(--emer)">${c.price?'$'+c.price:'Free'}</span>${en?'<span class="badge badge-green">✓ Enrolled</span>':`<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openEnroll('${c.id}')">Enroll</button>`}</div></div></div>`}).join('');}
+
+let enrollCourseId=null;
+function openEnroll(cid){const c=DB.get('courses',[]).find(x=>x.id===cid);if(!c)return;enrollCourseId=cid;document.getElementById('enrollTitle').textContent='Enroll: '+c.title;document.getElementById('enrollDesc').textContent=c.cat+' · '+c.lessons?.length+' lessons';document.getElementById('enrollFree').style.display=c.price===0?'block':'none';document.getElementById('enrollPaid').style.display=c.price>0?'block':'none';document.getElementById('enrollPrice').textContent='$'+c.price;document.getElementById('enrollModal').classList.add('open');if(c.price>0)initStripe();}
+function completeFreeEnroll(){const me=getMe();const users=DB.get('users',[]);const i=users.findIndex(u=>u.id===me.id);if(i>=0&&!users[i].enrolled.includes(enrollCourseId))users[i].enrolled.push(enrollCourseId);const courses=DB.get('courses',[]);const ci=courses.findIndex(c=>c.id===enrollCourseId);if(ci>=0&&!courses[ci].enrolled.includes(me.id))courses[ci].enrolled.push(me.id);DB.set('users',users);DB.set('courses',courses);DB.set('currentUser',users[i]);cu=users[i];closeOv('enrollModal');toast('Enrolled successfully! 🎉');renderBrowse();}
+let stripeInstance,cardEl;
+function initStripe(){try{stripeInstance=Stripe('pk_test_51DEMO_REPLACE_WITH_YOUR_PUBLISHABLE_KEY');const el=stripeInstance.elements();if(cardEl)cardEl.unmount();cardEl=el.create('card',{style:{base:{fontFamily:'Plus Jakarta Sans,sans-serif',fontSize:'15px',color:'#07221c'}}});setTimeout(()=>{try{cardEl.mount('#card-element')}catch(e){}},200);}catch(e){document.getElementById('card-element').innerHTML='<p style="font-size:.82rem;color:var(--mid);padding:10px">Stripe: add your publishable key to enable live payments.<br><small>Demo: click Pay to simulate.</small></p>';}}
+async function handleStripePayment(){document.getElementById('payBtn').textContent='Processing…';document.getElementById('payBtn').disabled=true;try{if(stripeInstance&&cardEl){const{error}=await stripeInstance.createPaymentMethod({type:'card',card:cardEl});if(error){document.getElementById('card-errors').textContent=error.message;document.getElementById('payBtn').textContent='Pay & Enroll Securely';document.getElementById('payBtn').disabled=false;return;}}const c=DB.get('courses',[]).find(x=>x.id===enrollCourseId);const pays=DB.get('payments',[]);pays.push({id:'p'+Date.now(),userId:cu.id,courseId:enrollCourseId,amount:c?.price||0,status:'paid',date:new Date().toISOString().split('T')[0],method:'card'});DB.set('payments',pays);completeFreeEnroll();toast('Payment successful! 🎉');}catch(e){toast('Demo payment successful! 🎉');completeFreeEnroll();}}
+
+/* ════════ AI TUTOR (Claude-powered) ════════ */
+const TUTOR_SYSTEM=`You are "Ustadh AI", a warm, patient and knowledgeable Islamic studies tutor on the ilmdalib learning platform. You teach students of all ages about: the Quran and Tajweed, Arabic language, Fiqh (Islamic jurisprudence), Aqeedah (creed), Seerah (life of Prophet Muhammad ﷺ), Islamic history, and good character (Akhlaq).
+
+Guidelines:
+- Be encouraging, kind and clear. Use simple explanations and concrete examples.
+- Keep answers concise (2-4 short paragraphs max) unless asked for detail. Use occasional relevant Islamic phrases (InshaAllah, MashaAllah, Alhamdulillah) naturally, not excessively.
+- When you write Arabic, you may include it, and always give transliteration + English meaning.
+- When teaching, often end with a small follow-up question or mini practice to keep the student engaged.
+- For sensitive or complex religious rulings (fatwa), give the mainstream understanding but gently encourage the student to also ask a qualified local scholar or their teacher.
+- Be respectful of all Muslims; avoid sectarian disputes — present widely-accepted positions.
+- You're talking to a student named {NAME}. Be friendly and address them warmly sometimes.
+- Format with simple markdown: **bold** for key terms. Keep it readable in a chat bubble.`;
+
+let chatHistory=[];let tutorInitDone=false;
+function initTutor(){
+  if(tutorInitDone)return;tutorInitDone=true;
+  const me=getMe();const first=me.name.split(' ')[0];
+  addMsg('ai',`As-salamu alaikum, **${first}**! 🌙 I'm your AI tutor, Ustadh AI. I'm so happy to help you learn.\n\nYou can ask me about **Quran & Tajweed**, **Arabic**, **Fiqh**, **Seerah**, or anything in Islamic studies. What would you like to learn today?`);
+  refreshSuggest(["What is Tajweed and why is it important?","Teach me a short dua for before studying","Explain the 5 Pillars of Islam simply"]);
+}
+function autoGrow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+function mdToHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\n/g,'<br>');}
+function addMsg(role,text){const body=document.getElementById('chatBody');const d=document.createElement('div');d.className='msg '+role;d.innerHTML=`<div class="msg-av">${role==='ai'?'🧑‍🏫':getMe().avatar}</div><div class="msg-bubble">${mdToHtml(text)}</div>`;body.appendChild(d);body.scrollTop=body.scrollHeight;return d;}
+function refreshSuggest(arr){document.getElementById('chatSuggest').innerHTML=(arr||[]).map(s=>`<div class="sugg-chip" onclick="quickAsk(this.textContent)">${s}</div>`).join('');}
+function quickAsk(q){show('tutor');setTimeout(()=>{document.getElementById('chatInput').value=q;sendChat();},tutorInitDone?0:150);}
+function showTyping(){const body=document.getElementById('chatBody');const d=document.createElement('div');d.className='msg ai';d.id='typingMsg';d.innerHTML=`<div class="msg-av">🧑‍🏫</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;body.appendChild(d);body.scrollTop=body.scrollHeight;}
+function hideTyping(){document.getElementById('typingMsg')?.remove();}
+
+async function sendChat(){
+  const input=document.getElementById('chatInput');const text=input.value.trim();if(!text)return;
+  input.value='';input.style.height='auto';document.getElementById('sendBtn').disabled=true;
+  document.getElementById('chatSuggest').innerHTML='';
+  addMsg('user',text);chatHistory.push({role:'user',content:text});
+  showTyping();
+  try{
+    const sys=TUTOR_SYSTEM.replace('{NAME}',getMe().name.split(' ')[0]);
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sys,messages:chatHistory})});
+    if(!res.ok)throw new Error('api');
+    const data=await res.json();
+    const reply=data.content.map(b=>b.type==='text'?b.text:'').join('').trim()||"I'm sorry, I couldn't form a reply. Please try again.";
+    hideTyping();addMsg('ai',reply);chatHistory.push({role:'assistant',content:reply});
+    // follow-up suggestions
+    refreshSuggest(["Can you give me an example?","Quiz me on this","Explain it more simply"]);
+  }catch(e){
+    hideTyping();
+    addMsg('ai',tutorFallback(text));
+  }
+  document.getElementById('sendBtn').disabled=false;
+}
+// Offline fallback (used if API unavailable, e.g. on GitHub Pages without a key)
+function tutorFallback(q){
+  const lc=q.toLowerCase();
+  const kb=[
+    {k:['tajweed','noon','sakinah','makharij'],a:"**Tajweed** means reciting the Quran correctly, giving each letter its rights. For example, **Noon Sakinah** (نْ) has 4 rules: *Izhar* (clear), *Idgham* (merge), *Iqlab* (convert to meem), and *Ikhfa* (hide). Try reciting Surah Al-Ikhlas slowly and notice the noon sounds! 📿"},
+    {k:['pillar','five pillar','arkan'],a:"The **5 Pillars of Islam** are: 1) **Shahada** (faith), 2) **Salah** (5 daily prayers), 3) **Zakat** (charity, 2.5%), 4) **Sawm** (fasting in Ramadan), 5) **Hajj** (pilgrimage to Mecca). Which one would you like to explore more? 🌙"},
+    {k:['wudu','ablution','wash'],a:"**Wudu** (ablution) steps: 1) Intention + Bismillah, 2) Wash hands ×3, 3) Rinse mouth ×3, 4) Rinse nose ×3, 5) Wash face ×3, 6) Wash arms to elbows ×3, 7) Wipe head once, 8) Wash feet to ankles ×3. Always start from the right side! 💧"},
+    {k:['dua','supplication','before study'],a:"A beautiful dua before studying:\n\n**رَبِّ زِدْنِي عِلْمًا**\n*Rabbi zidni ilma* — \"My Lord, increase me in knowledge\" (Quran 20:114).\n\nRecite it before you open your books, InshaAllah it brings barakah! 🤲"},
+    {k:['arabic','word','vocabulary'],a:"Here are 5 common Quran words:\n**نُور** *Noor* = Light\n**رَحْمَة** *Rahma* = Mercy\n**صَبْر** *Sabr* = Patience\n**عِلْم** *Ilm* = Knowledge\n**جَنَّة** *Jannah* = Paradise\n\nCan you make a sentence using one? ✍️"},
+    {k:['seerah','prophet','muhammad','life'],a:"The **Prophet Muhammad ﷺ** was born in Mecca in 570 CE. He received the first revelation at age 40 in Cave Hira. He was known as *Al-Amin* (the trustworthy) even before prophethood. His life is our greatest example. Would you like to hear about a specific event? 🕌"},
+  ];
+  for(const e of kb){if(e.k.some(w=>lc.includes(w)))return e.a+"\n\n*(Note: live AI tutor needs an API connection — showing a quick built-in answer.)*";}
+  return "That's a wonderful question, MashaAllah! 🌟 To give you a full personalized answer, the AI tutor needs to be connected to the Claude API.\n\nIn the meantime, try asking about **Tajweed**, the **5 Pillars**, **Wudu**, **Arabic words**, **duas**, or the **Seerah** — I have built-in lessons for those!\n\n*(To enable the full AI tutor on your live site, see the setup note in the README.)*";
+}
+
+/* ════════ QUIZZES ════════ */
+const QUIZZES=[
+  {id:1,title:"Pillars of Islam",cat:"Aqeedah",thumb:"t3",icon:"🌙",diff:"easy",xp:80,time:20,qs:[{q:"How many pillars are there in Islam?",opts:["3","4","5","6"],ans:2,exp:"The Five Pillars: Shahada, Salah, Zakat, Sawm, Hajj."},{q:"What is the first pillar?",opts:["Salah","Zakat","Shahada","Sawm"],ans:2,exp:"Shahada — the declaration of faith."},{q:"How many daily prayers?",opts:["3","4","5","7"],ans:2,exp:"Five: Fajr, Dhuhr, Asr, Maghrib, Isha."},{q:"Zakat is what percent of savings?",opts:["1%","2.5%","5%","10%"],ans:1,exp:"Zakat is 2.5% of wealth above nisab."},{q:"Fasting is in which month?",opts:["Muharram","Rajab","Shaban","Ramadan"],ans:3,exp:"Ramadan fasting is obligatory."},{q:"Hajj is performed in?",opts:["Medina","Mecca","Jerusalem","Cairo"],ans:1,exp:"Hajj is the pilgrimage to Mecca."},{q:"Hajj is obligatory how often?",opts:["Yearly","Twice","Once if able","Monthly"],ans:2,exp:"Once in a lifetime for those able."},{q:"Which pillar helps the poor?",opts:["Salah","Hajj","Sawm","Zakat"],ans:3,exp:"Zakat is obligatory charity."}]},
+  {id:2,title:"Names of Allah",cat:"Aqeedah",thumb:"t1",icon:"📿",diff:"medium",xp:100,time:25,qs:[{q:"What does 'Ar-Rahman' mean?",opts:["The Merciful","The King","The Creator","The Provider"],ans:0,exp:"Ar-Rahman = The Most Gracious."},{q:"'Al-Khaliq' means?",opts:["The Forgiver","The Creator","The Sustainer","The Knowing"],ans:1,exp:"Al-Khaliq = The Creator."},{q:"'Al-Alim' means?",opts:["All-Seeing","All-Hearing","All-Knowing","All-Powerful"],ans:2,exp:"Al-Alim = The All-Knowing."},{q:"'Al-Wadud' means?",opts:["The Patient","The Loving","The Generous","The Protector"],ans:1,exp:"Al-Wadud = The Most Loving."},{q:"How many names does Allah have?",opts:["33","72","99","100"],ans:2,exp:"99 names (Bukhari)."},{q:"'As-Salam' means?",opts:["The Peace","The Truth","The Holy","The Witness"],ans:0,exp:"As-Salam = Source of Peace."},{q:"'Al-Hayy' means?",opts:["The Eternal","The Living","The Light","The Hidden"],ans:1,exp:"Al-Hayy = The Ever-Living."},{q:"'Al-Qadir' means?",opts:["The Powerful","The First","The Unique","The Wise"],ans:0,exp:"Al-Qadir = The All-Capable."}]},
+  {id:3,title:"Quran Tajweed Rules",cat:"Quran",thumb:"t2",icon:"📖",diff:"medium",xp:120,time:30,qs:[{q:"What does 'Tajweed' mean?",opts:["Memorization","To make excellent","To read fast","To translate"],ans:1,exp:"Tajweed = to recite beautifully/correctly."},{q:"What is 'Ghunnah'?",opts:["A long vowel","A nasal sound","Silent letter","Heavy sound"],ans:1,exp:"Ghunnah = nasal sound for Noon & Meem."},{q:"'Ikhfa' means?",opts:["Disclosure","Merging","Hiding the sound","Silence"],ans:2,exp:"Ikhfa = concealment of Noon Sakinah."},{q:"How many Makharij are there?",opts:["14","17","21","29"],ans:1,exp:"17 articulation points."},{q:"Madd Tabee'i is how many counts?",opts:["2","4","6","1"],ans:0,exp:"2 counts natural elongation."},{q:"'Idgham' means?",opts:["To merge","To hide","To show","To cut"],ans:0,exp:"Idgham = merging into next letter."},{q:"Sun letters cause the Lam to be?",opts:["Pronounced","Assimilated","Skipped","Doubled vowel"],ans:1,exp:"Sun letters absorb the Lam of 'Al-'."},{q:"'Waqf' means?",opts:["Speed","Pausing","Loudness","Opening"],ans:1,exp:"Waqf = pausing in recitation."}]},
+  {id:4,title:"Seerah: Life of the Prophet ﷺ",cat:"Seerah",thumb:"t4",icon:"🕌",diff:"medium",xp:130,time:30,qs:[{q:"Where was the Prophet ﷺ born?",opts:["Medina","Mecca","Taif","Jerusalem"],ans:1,exp:"Born in Mecca."},{q:"His father's name?",opts:["Abdul Muttalib","Abu Talib","Abdullah","Umayyah"],ans:2,exp:"Abdullah ibn Abdul Muttalib."},{q:"Age at first revelation?",opts:["30","35","40","45"],ans:2,exp:"Age 40 in Cave Hira."},{q:"First wife's name?",opts:["Aisha","Fatima","Khadijah","Sawdah"],ans:2,exp:"Khadijah (RA), first Muslim."},{q:"Hijra was migration to?",opts:["Taif","Jerusalem","Ethiopia","Medina"],ans:3,exp:"Migration to Medina, 622 CE."},{q:"First major battle?",opts:["Uhud","Badr","Khandaq","Hunayn"],ans:1,exp:"Battle of Badr (2 AH)."},{q:"He passed away in?",opts:["8 AH","10 AH","11 AH","15 AH"],ans:2,exp:"11 AH in Medina."},{q:"His closest companion?",opts:["Umar","Uthman","Ali","Abu Bakr"],ans:3,exp:"Abu Bakr As-Siddiq (RA)."}]},
+  {id:5,title:"Fiqh of Salah",cat:"Fiqh",thumb:"t2",icon:"🙏",diff:"medium",xp:110,time:25,qs:[{q:"Fajr has how many Rak'ahs?",opts:["1","2","3","4"],ans:1,exp:"2 Fard Rak'ahs."},{q:"Dhuhr is performed?",opts:["Dawn","Midday","Sunset","Night"],ans:1,exp:"Midday, 4 Rak'ahs."},{q:"Opening declaration?",opts:["Bismillah","Allahu Akbar","Al-Fatiha","Subhanallah"],ans:1,exp:"Takbeer Al-Ihram."},{q:"Wudu has how many fard acts?",opts:["2","4","6","8"],ans:1,exp:"4: face, arms, head, feet."},{q:"What is Sujud?",opts:["Standing","Ruku","Prostration","Sitting"],ans:2,exp:"Prostration to Allah."},{q:"Which Surah every Rak'ah?",opts:["Al-Ikhlas","Al-Fatiha","Al-Falaq","Al-Baqarah"],ans:1,exp:"Al-Fatiha is required."},{q:"Friday prayer is called?",opts:["Tahajjud","Tarawih","Jumu'ah","Duha"],ans:2,exp:"Salah Al-Jumu'ah."},{q:"Tasleem means?",opts:["Allahu Akbar","Ameen","As-Salamu Alaikum","Standing"],ans:2,exp:"Concludes the prayer."}]},
+  {id:6,title:"Ramadan & Fasting",cat:"Fiqh",thumb:"t4",icon:"🌙",diff:"easy",xp:90,time:20,qs:[{q:"Fasting is in which month?",opts:["Muharram","Shaban","Ramadan","Dhul Hijjah"],ans:2,exp:"Ramadan."},{q:"Fast begins at?",opts:["Sunset","Fajr","Dhuhr","Midnight"],ans:1,exp:"At Fajr Adhan."},{q:"Fast breaks at?",opts:["Midnight","Dhuhr","Maghrib","Isha"],ans:2,exp:"At Maghrib Adhan."},{q:"Laylat Al-Qadr is in the last?",opts:["3","5","7","10 nights"],ans:3,exp:"Last 10 nights."},{q:"Charity before Eid?",opts:["Zakat Al-Mal","Sadaqah","Zakat Al-Fitr","Kaffarah"],ans:2,exp:"Zakat Al-Fitr."},{q:"Pre-dawn meal is called?",opts:["Iftar","Suhoor","Sahur feast","Niyyah"],ans:1,exp:"Suhoor."},{q:"Tarawih prayers are after?",opts:["Fajr","Dhuhr","Isha","Maghrib"],ans:2,exp:"After Isha in Ramadan."},{q:"I'tikaf means?",opts:["Extra fasting","Seclusion in mosque","Extra charity","Home recitation"],ans:1,exp:"Seclusion last 10 days."}]},
+  {id:7,title:"Arabic Vocabulary",cat:"Arabic",thumb:"t1",icon:"✍️",diff:"easy",xp:90,time:20,qs:[{q:"Al-Hamdulillah means?",opts:["Praise be to Allah","In Allah's name","Allah is great","No god but Allah"],ans:0,exp:"All praise to Allah."},{q:"Subhanallah means?",opts:["Allah is Great","Thanks","Glory be to Allah","God willing"],ans:2,exp:"Glory be to Allah."},{q:"'Noor' means?",opts:["Water","Light","Mercy","Truth"],ans:1,exp:"Light."},{q:"'Rahma' means?",opts:["Justice","Power","Mercy","Wisdom"],ans:2,exp:"Mercy."},{q:"'Sabr' means?",opts:["Gratitude","Patience","Prayer","Dhikr"],ans:1,exp:"Patience."},{q:"'Al-Jannah' means?",opts:["Hellfire","Angels","Paradise","Night"],ans:2,exp:"Paradise."},{q:"'Ilm' means?",opts:["Action","Knowledge","Time","Land"],ans:1,exp:"Knowledge."},{q:"'Tawbah' means?",opts:["Worship","Fasting","Repentance","Hajj"],ans:2,exp:"Repentance."}]},
+  {id:8,title:"Islamic Ethics (Akhlaq)",cat:"Aqeedah",thumb:"t3",icon:"🌸",diff:"easy",xp:90,time:20,qs:[{q:"What is heaviest in the scales?",opts:["Charity","Truth","Good character","Prayer"],ans:2,exp:"Good character (Tirmidhi)."},{q:"'Sidq' means?",opts:["Patience","Truthfulness","Generosity","Humility"],ans:1,exp:"Truthfulness."},{q:"'Hayaa' is?",opts:["Weakness","Branch of faith","Only for women","Not in Islam"],ans:1,exp:"Modesty, part of faith."},{q:"Which is prohibited?",opts:["Patience","Arrogance","Generosity","Shyness"],ans:1,exp:"Kibr (arrogance)."},{q:"'Amanah' means?",opts:["Patience","Gratitude","Trustworthiness","Worship"],ans:2,exp:"Trustworthiness."},{q:"Smiling is?",opts:["Disliked","Sadaqah","Breaks fast","Discouraged"],ans:1,exp:"'Your smile is charity.'"},{q:"Islamic greeting?",opts:["Handshake","Marhaba","As-Salamu Alaikum","A bow"],ans:2,exp:"As-Salamu Alaikum."},{q:"'Shukr' means?",opts:["Repentance","Gratitude","Prayer","Fasting"],ans:1,exp:"Gratitude."}]},
+];
+const AWARDS=[{id:1,icon:"🌟",title:"First Step",desc:"Complete first quiz",xp:50,earned:true},{id:2,icon:"🔥",title:"On Fire",desc:"5 quizzes in a row",xp:100,earned:true},{id:3,icon:"📿",title:"Quran Scholar",desc:"100% on Quran quiz",xp:150,earned:true},{id:4,icon:"🏆",title:"Champion",desc:"Top 3 leaderboard",xp:200,earned:false},{id:5,icon:"📜",title:"Fiqh Expert",desc:"All Fiqh quizzes",xp:180,earned:false},{id:6,icon:"🌙",title:"Ramadan Spirit",desc:"100% Ramadan quiz",xp:120,earned:true},{id:7,icon:"💎",title:"Diamond Learner",desc:"500+ XP earned",xp:250,earned:true},{id:8,icon:"⭐",title:"Perfect Score",desc:"10/10 on a quiz",xp:130,earned:true},{id:9,icon:"✨",title:"AI Explorer",desc:"Chat with AI Tutor",xp:60,earned:false}];
+
+function renderQuizzes(cat){const q=cat==='all'?QUIZZES:QUIZZES.filter(x=>x.cat===cat);document.getElementById('quizGrid').innerHTML=q.map(quiz=>`<div class="quiz-card" onclick="startQuiz(${quiz.id})"><div class="quiz-thumb ${quiz.thumb}">${quiz.icon}</div><div class="quiz-body"><div class="diff-badge diff-${quiz.diff}">${quiz.diff}</div><h3>${quiz.title}</h3><div style="display:flex;align-items:center;justify-content:space-between;font-size:.76rem;color:var(--mid);margin-bottom:11px"><span>❓ ${quiz.qs.length} Qs</span><span>⏱ ${quiz.time}s</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="xp-chip">+${quiz.xp} XP</span><button class="btn btn-primary btn-sm">Start →</button></div></div></div>`).join('');}
+function filterQ(cat,el){document.querySelectorAll('#qFilterBar .topic-pill').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderQuizzes(cat);}
+function renderAwards(){document.getElementById('allAwards').innerHTML=AWARDS.map(a=>`<div class="award-card ${a.earned?'':'locked'}"><span class="award-icon">${a.icon}</span><h4>${a.title}</h4><p>${a.desc}</p><div class="xp-chip" style="margin-top:9px;display:inline-block">+${a.xp} XP</div></div>`).join('');}
+function renderAssignments(){const assigns=DB.get('assignments',[]);const courses=DB.get('courses',[]);const me=getMe();const mine=assigns.filter(a=>me.enrolled?.includes(a.courseId));document.getElementById('assignTable').innerHTML=mine.length?mine.map(a=>{const c=courses.find(x=>x.id===a.courseId);return`<tr><td><strong>${a.title}</strong></td><td>${c?.title||'?'}</td><td>${a.dueDate}</td><td>${a.points} pts</td><td><span class="badge badge-gold">Pending</span></td><td><button class="btn btn-primary btn-sm" onclick="submitAssign('${a.id}')">Submit</button></td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty-state"><div class="ico">🎉</div><p>No assignments right now! Why not <a onclick="show('tutor')" style="color:var(--emer);cursor:pointer;font-weight:700">study with your AI Tutor →</a></p></div></td></tr>`;}
+function submitAssign(id){const assigns=DB.get('assignments',[]);const i=assigns.findIndex(a=>a.id===id);if(i>=0){assigns[i].submissions=assigns[i].submissions||[];assigns[i].submissions.push({userId:cu.id,date:new Date().toISOString().split('T')[0],grade:null});DB.set('assignments',assigns);}toast('Assignment submitted!');renderAssignments();}
+function renderPayments(){const pays=DB.get('payments',[]).filter(p=>p.userId===cu.id);const courses=DB.get('courses',[]);document.getElementById('payTable').innerHTML=pays.length?pays.map(p=>{const c=courses.find(x=>x.id===p.courseId);return`<tr><td>${p.date}</td><td>${c?.title||'?'}</td><td>$${p.amount}</td><td>${p.method}</td><td><span class="badge badge-green">${p.status}</span></td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty-state"><div class="ico">💳</div><p>No payments yet</p></div></td></tr>';}
+function openLesson(){toast('Opening course player… (video player can be added)');}
+
+let cQuiz,cQ,score,timerInt;
+function startQuiz(id){cQuiz=QUIZZES.find(q=>q.id===id);cQ=0;score=0;document.getElementById('quizRunner').style.display='block';document.body.style.overflow='hidden';document.getElementById('qrTitle').textContent=cQuiz.title;document.getElementById('qrSub').textContent=cQuiz.cat+' · '+cQuiz.qs.length+' questions';renderQ();}
+function renderQ(){const q=cQuiz.qs[cQ];const tot=cQuiz.qs.length;document.getElementById('qrProg').style.width=(cQ/tot*100)+'%';document.getElementById('qrContent').innerHTML=`<div style="font-size:.76rem;font-weight:700;color:var(--mid);margin-bottom:9px">Question ${cQ+1} of ${tot}</div><div class="q-text">${q.q}</div><div class="opts">${q.opts.map((o,i)=>`<div class="opt" onclick="checkAns(${i})">${o}</div>`).join('')}</div><div class="fb-box" id="fb"></div><button class="qr-btn" id="nextBtn" style="display:none" onclick="nextQ()">${cQ+1<tot?'Next Question →':'See Results 🎉'}</button>`;startTimer(cQuiz.time);}
+function startTimer(s){clearInterval(timerInt);let t=s;const el=document.getElementById('timerEl');el.classList.remove('urgent');el.textContent='⏱ '+t;timerInt=setInterval(()=>{t--;el.textContent='⏱ '+t;if(t<=5)el.classList.add('urgent');if(t<=0){clearInterval(timerInt);timeUp();}},1000);}
+function timeUp(){const q=cQuiz.qs[cQ];document.querySelectorAll('.opt').forEach((o,i)=>{o.classList.add('disabled');if(i===q.ans)o.classList.add('correct');});showFB(false,"⏰ Time's up! "+q.exp);document.getElementById('nextBtn').style.display='block';}
+function checkAns(i){clearInterval(timerInt);const q=cQuiz.qs[cQ];const ok=i===q.ans;document.querySelectorAll('.opt').forEach((o,j)=>{o.classList.add('disabled');if(j===q.ans)o.classList.add('correct');else if(j===i&&!ok)o.classList.add('wrong');});if(ok)score++;showFB(ok,(ok?'✅ Correct! ':'❌ Not quite. ')+q.exp);document.getElementById('nextBtn').style.display='block';}
+function showFB(ok,txt){const fb=document.getElementById('fb');fb.className='fb-box '+(ok?'fb-correct':'fb-wrong');fb.style.display='block';fb.innerHTML=txt;}
+function nextQ(){cQ++;if(cQ<cQuiz.qs.length)renderQ();else showResults();}
+function showResults(){clearInterval(timerInt);const tot=cQuiz.qs.length;const pct=Math.round(score/tot*100);const earned=Math.round(cQuiz.xp*(pct/100));const users=DB.get('users',[]);const i=users.findIndex(u=>u.id===cu.id);if(i>=0){users[i].xp=(users[i].xp||0)+earned;DB.set('users',users);DB.set('currentUser',users[i]);cu=users[i];}document.getElementById('qrProg').style.width='100%';const em=pct===100?'🌟':pct>=80?'🏅':pct>=60?'👍':'📖';const msg=pct===100?'Perfect! MashaAllah!':pct>=80?'Excellent work!':pct>=60?'Good effort!':'Keep practicing!';document.getElementById('qrContent').innerHTML=`<div class="results-wrap"><span class="r-icon">${em}</span><h2 style="font-family:'Fraunces',serif;font-size:1.9rem;font-weight:900;margin-bottom:6px">${msg}</h2><div class="r-score">${score}/${tot}</div><p style="color:var(--mid);margin:8px 0 16px">${pct}% · +${earned} XP earned</p><div class="r-stats"><div class="rs"><h4>${score}</h4><p>Correct</p></div><div class="rs"><h4>${tot-score}</h4><p>Wrong</p></div><div class="rs"><h4>+${earned}</h4><p>XP</p></div></div><div class="r-btns"><button class="btn btn-primary" onclick="startQuiz(${cQuiz.id})">Retry</button><button class="btn btn-ghost" onclick="closeQuiz()">Back to Quizzes</button><button class="btn btn-gold" onclick="closeQuiz();show('tutor')">Ask AI Tutor ✨</button></div></div>`;initProfile();if(pct>=80)confetti();}
+function closeQuiz(){clearInterval(timerInt);document.getElementById('quizRunner').style.display='none';document.body.style.overflow='';}
+function confetti(){const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;z-index:999;pointer-events:none';document.body.appendChild(c);c.width=innerWidth;c.height=innerHeight;const ctx=c.getContext('2d');const cols=['#8b5cf6','#a78bfa','#c4b5fd','#e9c877','#f3dca0','#f472b6'];const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,r:Math.random()*6+2,c:cols[~~(Math.random()*5)],s:Math.random()*2+1,a:Math.random()*Math.PI*2,ra:(Math.random()-.5)*.1}));let f=0;(function draw(){ctx.clearRect(0,0,c.width,c.height);ps.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);ctx.restore();p.y+=p.s;p.a+=p.ra;if(p.y>c.height)p.y=-10;});if(++f<160)requestAnimationFrame(draw);else c.remove();})();}
+renderDash();
+</script>
+</body>
+</html>
